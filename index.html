@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu deseo para 2027</title>
+  <meta name="description" content="Toca el botón y recibe un deseo distinto para 2027. Luego puedes compartirlo.">
+  <style>
+    :root { --bg:#0b1220; --card:#142033; --gold:#e4c27a; --text:#f6f1e8; --muted:#c9c0b2; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at 20% 10%, #1b2a44, var(--bg) 55%);
+      color: var(--text); display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    main {
+      width:min(440px, 100%); background:rgba(20,32,51,.92); border:1px solid rgba(228,194,122,.28);
+      border-radius:28px; padding:32px 24px 28px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.35);
+    }
+    .kicker { letter-spacing:.18em; text-transform:uppercase; font-size:12px; color:var(--gold); margin:0 0 10px; font-family: system-ui, sans-serif; }
+    h1 { font-size:34px; line-height:1.15; margin:0 0 12px; font-weight:500; }
+    p { color:var(--muted); line-height:1.45; margin:0 0 22px; }
+    button {
+      appearance:none; border:0; cursor:pointer; width:100%; border-radius:999px; padding:16px 18px;
+      font-size:18px; font-family: system-ui, sans-serif; font-weight:700;
+    }
+    #pedir { background:var(--gold); color:#1a1408; }
+    #pedir:active { transform:scale(.98); }
+    #carta {
+      display:none; margin-top:22px; padding:20px 16px; border-radius:20px;
+      background:#0e1828; border:1px solid rgba(228,194,122,.22);
+    }
+    #carta.visible { display:block; }
+    #deseo { font-size:22px; line-height:1.35; margin:0 0 10px; }
+    #folio { font-family: system-ui, sans-serif; font-size:12px; color:var(--gold); letter-spacing:.08em; }
+    .acciones { display:grid; gap:10px; margin-top:16px; }
+    #compartir { background:#f6f1e8; color:#142033; }
+    #otro { background:transparent; color:var(--gold); border:1px solid rgba(228,194,122,.45); }
+    .nota { margin-top:18px; font-size:13px; font-family: system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker" id="marca">Año Nuevo</p>
+    <h1>Un deseo para ti</h1>
+    <p>Toca el botón. Cada persona recibe un deseo distinto. Luego puedes compartirlo.</p>
+    <button id="pedir" type="button">Toca para tu deseo</button>
+    <section id="carta" aria-live="polite">
+      <p id="deseo"></p>
+      <div id="folio"></div>
+      <div class="acciones">
+        <button id="compartir" type="button">Compartir este deseo</button>
+        <button id="otro" type="button">Pedir otro deseo</button>
+      </div>
+    </section>
+    <p class="nota" id="firma"></p>
+  </main>
+  <script>
+    const MARCAS = {
+      derm: {
+        nombre: "Dr. Jorge López Gaitán",
+        firma: "Dr. Jorge López Gaitán · Dermatólogo",
+        deseos: [
+          "Que 2027 te trate con calma, y que tu piel también descanse.",
+          "Que este año nuevo te encuentre con tiempo para cuidarte, sin prisa.",
+          "Que cada mañana empiece con un gesto simple: agua, crema y un poco de sol con cuidado.",
+          "Que 2027 te deje dormir mejor y despertar con la piel más tranquila.",
+          "Que no te falte un rato para ti, aunque el año venga lleno.",
+          "Que las fiestas se queden en el recuerdo, y el cuidado se quede en tu rutina.",
+          "Que pidas ayuda a tiempo cuando algo en tu piel te inquiete.",
+          "Que 2027 te regale constancia, no perfección.",
+          "Que te mires con menos juicio y con más atención.",
+          "Que el frío de este invierno no te robe la hidratación ni el ánimo.",
+          "Que encuentres una rutina corta que sí puedas sostener.",
+          "Que enero te reciba con claridad y con una cita pendiente, si la necesitas.",
+          "Que tu piel te acompañe, no que te preocupe cada día.",
+          "Que 2027 sea un año de hábitos pequeños y buenos.",
+          "Que descanses esta noche, y que mañana empiece sin prisa.",
+          "Que no dejes para después lo que tu piel lleva tiempo pidiendo.",
+          "Que el nuevo año te traiga salud, y decisiones serenas.",
+          "Que alguien te recuerde, con cariño, que cuidarte también cuenta.",
+          "Que 2027 te deje espacio para respirar.",
+          "Que cierres este año en paz, y abras el siguiente con suavidad."
+        ]
+      },
+      pharma: {
+        nombre: "PharmaDerma",
+        firma: "PharmaDerma · Uruapan",
+        deseos: [
+          "Que 2027 te encuentre con una rutina simple y constante.",
+          "Que no te falte agua, crema y un buen descanso esta noche.",
+          "Que elijas pocos productos, pero que sí uses.",
+          "Que este año nuevo cuides tu piel sin complicarte.",
+          "Que cada brindis de hoy te deje también un vaso de agua cerca.",
+          "Que 2027 sea el año de volver a lo básico, y hacerlo bien.",
+          "Que encuentres en el mostrador una orientación clara, sin prisa.",
+          "Que tu piel agradezca la constancia más que la moda.",
+          "Que no compres de más: que uses lo que de verdad te sirve.",
+          "Que el invierno te pille con labios cuidados y manos tranquilas.",
+          "Que 2027 te regale mañanas con protector, aunque esté nublado.",
+          "Que pedir consejo te resulte fácil, y cercano.",
+          "Que cierres el año agradecida, y abras el siguiente con calma.",
+          "Que tu rutina de noche sea corta: limpiar, hidratar, dormir.",
+          "Que 2027 te trate con suavidad.",
+          "Que no te falte quien te oriente cuando dudes.",
+          "Que este deseo te acompañe mañana, no solo esta noche.",
+          "Que el nuevo año empiece con un paso pequeño y posible.",
+          "Que tu piel se sienta acompañada, no exigida.",
+          "Que 2027 te deje seguir cuidándote, un día a la vez."
+        ]
+      },
+      spa: {
+        nombre: "The SKIN UPN",
+        firma: "The SKIN UPN · Uruapan",
+        deseos: [
+          "Que 2027 empiece con calma, y con un rato solo para ti.",
+          "Que este año nuevo te deje descansar de verdad.",
+          "Que no te falte un momento de silencio entre tanta fiesta.",
+          "Que tu piel reciba cuidado suave, sin prisa.",
+          "Que 2027 te regale pausas, no solo pendientes.",
+          "Que te permitas llegar, respirar y salir más ligera.",
+          "Que el nuevo año te trate con ternura.",
+          "Que encuentres un rincón quieto cuando el mundo vaya rápido.",
+          "Que esta noche te desmaquillajes, te hidrates y duermas.",
+          "Que 2027 te devuelva el gusto de cuidarte sin culpa.",
+          "Que cada visita sea un rato tuyo, no una carrera.",
+          "Que el año nuevo empiece con las manos tibias y la mente en paz.",
+          "Que no pospongas el descanso para cuando todo esté listo.",
+          "Que 2027 te traiga bienestar sencillo, de todos los días.",
+          "Que alguien te diga, con cariño: hoy te toca a ti.",
+          "Que cierres 2026 con gratitud, y abras 2027 con suavidad.",
+          "Que tu piel sienta el cuidado, y tú sientas la pausa.",
+          "Que el nuevo año te encuentre presente, no acelerada.",
+          "Que 2027 te deje pedir un rato para ti, cuando lo necesites.",
+          "Que este deseo te abrace esta noche."
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const clave = (params.get("m") || "derm").toLowerCase();
+    const marca = MARCAS[clave] || MARCAS.derm;
+    const usadosKey = "deseo2027-" + clave;
+    document.getElementById("marca").textContent = marca.nombre;
+    document.getElementById("firma").textContent = marca.firma;
+
+    let actual = null;
+
+    function usados() {
+      try { return JSON.parse(localStorage.getItem(usadosKey) || "[]"); }
+      catch { return []; }
+    }
+    function guardarUsados(lista) {
+      localStorage.setItem(usadosKey, JSON.stringify(lista));
+    }
+    function folio() {
+      const n = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();
+      return "2027-" + n.slice(0, 6);
+    }
+    function elegir() {
+      let lista = usados();
+      if (lista.length >= marca.deseos.length) lista = [];
+      const libres = marca.deseos.map((_, i) => i).filter(i => !lista.includes(i));
+      const idx = libres[crypto.getRandomValues(new Uint32Array(1))[0] % libres.length];
+      lista.push(idx);
+      guardarUsados(lista);
+      return { texto: marca.deseos[idx], folio: folio() };
+    }
+    function mostrar() {
+      actual = elegir();
+      document.getElementById("deseo").textContent = actual.texto;
+      document.getElementById("folio").textContent = "Tu deseo · " + actual.folio;
+      document.getElementById("carta").classList.add("visible");
+      document.getElementById("pedir").style.display = "none";
+    }
+    async function compartir() {
+      if (!actual) return;
+      const texto = actual.texto + "\n\n" + marca.firma + "\n" + location.href;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "Un deseo para 2027", text: texto, url: location.href });
+          return;
+        }
+      } catch (e) {}
+      try {
+        await navigator.clipboard.writeText(texto);
+        document.getElementById("compartir").textContent = "Deseo copiado";
+      } catch (e) {
+        prompt("Copia tu deseo:", texto);
+      }
+    }
+
+    document.getElementById("pedir").addEventListener("click", mostrar);
+    document.getElementById("otro").addEventListener("click", mostrar);
+    document.getElementById("compartir").addEventListener("click", compartir);
+  </script>
+</body>
+</html>
